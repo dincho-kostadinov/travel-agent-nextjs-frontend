@@ -24,3 +24,9 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+.background-image {
+    color: transparent;
+    width: 100%;
+    position: absolute;
+    opacity: 0.8;
+}
