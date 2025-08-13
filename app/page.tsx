@@ -9,7 +9,7 @@ export default function HotelList() {
   const [hotels, setHotels] = useState([]);
   const [summary, setSummary] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
 
   async function fetchHotels() {
     setLoading(true);
@@ -72,31 +72,30 @@ export default function HotelList() {
           type="number"
           min="1"
           value={people}
-          onChange={(e) => setPeople(e.target.value)}
+          onChange={(e) => setPeople(Number(e.target.value))}
           className="border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         <button
           onClick={fetchHotels}
-          disabled={!city || !startDate || !endDate || loading}
-          className={`px-6 py-2 rounded font-semibold text-white ${
-            loading
-              ? "bg-gray-400 cursor-not-allowed"
-              : "bg-blue-600 hover:bg-blue-700"
-          }`}
+          disabled={!city || !startDate || !endDate || Number(people) < 1 || loading}
+          className={`px-6 py-2 rounded font-semibold text-white ${loading
+            ? "bg-gray-400 cursor-not-allowed"
+            : "bg-blue-600 hover:bg-blue-700"
+            }`}
         >
           {loading ? "Searching..." : "Search"}
         </button>
       </div>
 
       {/* Robot Loader */}
-      <div className="relative h-36 mb-6 overflow-hidden">
+      <div className="relative h-20 mb-6 overflow-hidden">
         <img
           src="/travel_robot.png"
           alt="Loading Robot"
-          className={`w-24 h-24 absolute bottom-0 ${
-            loading ? "animate-walk-across" : "left-0"
-          }`}
+          className={`w-20 h-20 absolute bottom-0 ${loading ? "animate-walk-across" : "left-0"
+            }`}
         />
+
       </div>
 
       {/* Error */}
@@ -121,10 +120,10 @@ export default function HotelList() {
             {hotels.map((hotel, i) => (
               <div
                 key={i}
-                className="border rounded-lg shadow hover:shadow-lg transition-shadow p-4 flex flex-col justify-between"
+                className="border rounded-lg shadow hover:shadow-lg transition-shadow p-4 flex flex-col justify-between bg-white"
               >
                 <div>
-                  <h3 className="text-lg font-semibold mb-2">
+                  <h3 className="text-lg font-semibold mb-1">
                     <a
                       href={hotel.booking_link}
                       target="_blank"
@@ -134,13 +133,28 @@ export default function HotelList() {
                       {hotel.name}
                     </a>
                   </h3>
+                  {hotel.rating && (
+                    <p className="text-yellow-500 font-semibold">
+                      ⭐ {hotel.rating} ({hotel.review_count} reviews)
+                    </p>
+                  )}
                   {hotel.description && (
-                    <p className="text-gray-700 text-sm">
+                    <p className="text-gray-700 text-sm mt-2">
                       {hotel.description}
                     </p>
                   )}
+                  {hotel.reason_for_selection && (
+                    <p className="text-gray-500 text-xs mt-2 italic">
+                      {hotel.reason_for_selection}
+                    </p>
+                  )}
                 </div>
-                <div className="mt-4">
+                <div className="mt-4 flex justify-between items-center">
+                  {hotel.price_range && (
+                    <span className="text-green-600 font-semibold">
+                      {hotel.price_range}
+                    </span>
+                  )}
                   <a
                     href={hotel.booking_link}
                     target="_blank"
@@ -155,32 +169,6 @@ export default function HotelList() {
           </div>
         </div>
       )}
-
-      {/* Custom animation styles */}
-      <style jsx>{`
-        @keyframes walk-across {
-          0% {
-            left: -6rem;
-            transform: rotate(0deg);
-          }
-          25% {
-            transform: rotate(5deg);
-          }
-          50% {
-            transform: rotate(0deg);
-          }
-          75% {
-            transform: rotate(-5deg);
-          }
-          100% {
-            left: 100%;
-            transform: rotate(0deg);
-          }
-        }
-        .animate-walk-across {
-          animation: walk-across 10s linear infinite;
-        }
-      `}</style>
     </div>
   );
 }
