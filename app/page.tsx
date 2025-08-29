@@ -1,6 +1,19 @@
 "use client";
 import React, { useState } from "react";
 
+// Utility to map weather codes to emojis
+function getWeatherIcon(code: number) {
+  switch (code) {
+    case 0: return "☀️"; // Clear
+    case 1: return "🌤️"; // Mainly clear
+    case 2: return "⛅"; // Partly cloudy
+    case 3: return "☁️"; // Cloudy
+    case 61: return "🌧️"; // Rain
+    case 71: return "❄️"; // Snow
+    default: return "🌈"; // Unknown
+  }
+}
+
 export default function HotelList() {
   const [city, setCity] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -8,6 +21,7 @@ export default function HotelList() {
   const [people, setPeople] = useState(1);
   const [hotels, setHotels] = useState([]);
   const [summary, setSummary] = useState("");
+  const [weather, setWeather] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -16,6 +30,7 @@ export default function HotelList() {
     setError(null);
     setHotels([]);
     setSummary("");
+    setWeather(null);
 
     try {
       const response = await fetch("http://localhost:8000/research", {
@@ -35,6 +50,7 @@ export default function HotelList() {
       } else {
         setHotels(data.hotels || []);
         setSummary(data.summary || "");
+        setWeather(data.weather || null);
       }
     } catch {
       setError("Failed to fetch hotels.");
@@ -95,7 +111,6 @@ export default function HotelList() {
           className={`w-20 h-20 absolute bottom-0 ${loading ? "animate-walk-across" : "left-0"
             }`}
         />
-
       </div>
 
       {/* Error */}
@@ -106,6 +121,29 @@ export default function HotelList() {
         <div className="mb-8 p-4 bg-gray-100 rounded shadow">
           <h2 className="text-xl font-semibold mb-2">Summary</h2>
           <p>{summary}</p>
+        </div>
+      )}
+
+      {/* Weather Forecast */}
+      {weather && (
+        <div className="mb-8 p-2 bg-blue-50 rounded shadow">
+          <h2 className="text-lg font-semibold mb-2">
+            Weather in {weather.city} ({weather.start_date} → {weather.end_date})
+          </h2>
+          <div className="grid grid-cols-3 gap-2">
+            {weather.forecast.time.map((date, i) => (
+              <div
+                key={i}
+                className="p-2 bg-white rounded shadow flex flex-col items-center text-sm"
+              >
+                <p className="font-semibold">{date}</p>
+                <p className="text-xl">{getWeatherIcon(weather.forecast.weathercode[i])}</p>
+                <p>Max: {weather.forecast.temperature_2m_max[i]}°C</p>
+                <p>Min: {weather.forecast.temperature_2m_min[i]}°C</p>
+                <p>Precip: {weather.forecast.precipitation_sum[i]} mm</p>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
